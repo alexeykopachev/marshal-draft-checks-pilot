@@ -1,0 +1,22 @@
+name: draft-checks-pilot
+
+on:
+  push:
+    branches:
+      - marshal/draft-checks-smoke-seed
+      - marshal/draft-checks-limit-1
+
+permissions:
+  contents: read
+
+jobs:
+  draft-checks-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Run the pilot test module
+        run: python3 -m unittest discover -s tests -p test_count_lines.py

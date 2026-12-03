@@ -32,5 +32,13 @@ class CountLinesTest(unittest.TestCase):
     def test_positive_limit_outputs_first_lines(self):
         self.assert_output(2, "alpha\nbeta\n")
 
+    def test_negative_limits_are_rejected(self):
+        for limit in (-1, -2, -5, -100):
+            with self.subTest(limit=limit):
+                result = self.run_cli(limit)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("argument --limit", result.stderr)
+
     def test_limit_larger_than_input_outputs_all_lines(self):
         self.assert_output(5, "alpha\nbeta\ngamma\n")

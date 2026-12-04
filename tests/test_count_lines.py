@@ -26,6 +26,15 @@ class CountLinesTest(unittest.TestCase):
         self.assertEqual(result.stdout, output)
         self.assertEqual(result.stderr, "")
 
+    def test_negative_limits_are_rejected(self):
+        for limit in (-1, -2, -5):
+            with self.subTest(limit=limit):
+                result = self.run_cli(limit)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("--limit", result.stderr)
+                self.assertIn("error", result.stderr)
+
     def test_zero_limit_outputs_no_lines(self):
         self.assert_output(0, "")
 

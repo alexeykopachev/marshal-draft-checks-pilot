@@ -51,5 +51,21 @@ class CountLinesTest(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertIn("--limit", result.stderr)
 
+    def test_missing_input_reports_error_without_traceback(self):
+        with TemporaryDirectory() as scratch:
+            missing = Path(scratch) / "missing.txt"
+            for limit in (0, 3):
+                result = subprocess.run(
+                    [sys.executable, str(CLI), str(missing), "--limit", str(limit)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("error", result.stderr)
+                self.assertIn(missing.name, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def test_limit_larger_than_input_outputs_all_lines(self):
         self.assert_output(5, "alpha\nbeta\ngamma\n")

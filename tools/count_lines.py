@@ -19,7 +19,11 @@ def main():
     parser.add_argument("--limit", type=non_negative_int, required=True)
     args = parser.parse_args()
 
-    lines = args.input.read_text(encoding="utf-8").splitlines(keepends=True)
+    try:
+        text = args.input.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        parser.error(f"input file not found: {args.input}")
+    lines = text.splitlines(keepends=True)
     sys.stdout.write("".join(lines[:args.limit]))
     return 0
 

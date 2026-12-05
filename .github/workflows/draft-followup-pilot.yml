@@ -3,7 +3,7 @@ name: draft-followup-pilot
 'on':
   push:
     branches:
-      - marshal/draft-update-1
+      - marshal/draft-update-3
 
 permissions:
   contents: read

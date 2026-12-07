@@ -26,6 +26,39 @@ class CountLinesTest(unittest.TestCase):
         self.assertEqual(result.stdout, output)
         self.assertEqual(result.stderr, "")
 
+    def assert_read_error(self, path, result):
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1)
+        self.assertTrue(result.stderr.endswith("\n"))
+        prefix = f"count_lines: cannot read {path}: "
+        self.assertTrue(result.stderr.startswith(prefix), result.stderr)
+        self.assertTrue(result.stderr[len(prefix):].strip())
+
+    def run_path(self, path):
+        return subprocess.run(
+            [sys.executable, str(CLI), str(path), "--limit", "1"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_missing_file_reports_error(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "missing.txt"
+            self.assert_read_error(path, self.run_path(path))
+
+    def test_invalid_utf8_reports_error(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "bad.txt"
+            path.write_bytes(b"alpha\n\xff\xfe\n")
+            self.assert_read_error(path, self.run_path(path))
+
+    def test_directory_reports_error(self):
+        with TemporaryDirectory() as scratch:
+            self.assert_read_error(scratch, self.run_path(scratch))
+
     def test_zero_limit_outputs_no_lines(self):
         self.assert_output(0, "")
 

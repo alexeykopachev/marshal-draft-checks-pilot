@@ -3,8 +3,7 @@ name: draft-checks-pilot
 on:
   push:
     branches:
-      - marshal/draft-checks-smoke-seed
-      - marshal/draft-checks-limit-1
+      - 'marshal/**'
 
 permissions:
   contents: read
